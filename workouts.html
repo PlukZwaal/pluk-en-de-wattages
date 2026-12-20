@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workouts</title>
+<style>
+  /* Zelfde zwart-wit ontwerp als index.html */
+  :root {
+    --bg: #000000;
+    --fg: #FFFFFF;
+    --dim: rgba(255, 255, 255, 0.5);
+    --line: rgba(255, 255, 255, 0.14);
+    --panel: rgba(255, 255, 255, 0.04);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+  .label { font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); }
+
+  main { max-width: 940px; margin: 0 auto; padding: 56px 32px; }
+  h1 { font-size: 1.9rem; font-weight: 300; letter-spacing: -0.02em; margin: 0; }
+  #count { color: var(--dim); font-size: 0.85rem; margin: 6px 0 24px; }
+
+  /* Eén kaart per workout */
+  .card { display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: 20px;
+          padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel);
+          margin-bottom: 10px; }
+  .when .day { font-size: 0.95rem; font-weight: 500; }
+  .when .time { color: var(--dim); margin-top: 3px; font-size: 0.8rem; }
+  .nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .nums .v { font-size: 1.1rem; font-weight: 300; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  .nums .v small { font-size: 0.72rem; color: var(--dim); margin-left: 3px; }
+  .actions { display: flex; gap: 8px; }
+  .btn { padding: 8px 15px; border-radius: 999px; border: 1px solid var(--fg); background: transparent;
+         font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+  .btn.primary { background: var(--fg); color: var(--bg); }
+  .btn.quiet { border-color: var(--line); font-weight: 500; }
+  .btn.quiet:hover { border-color: var(--fg); }
+
+  .empty { padding: 48px; text-align: center; color: var(--dim); border: 1px dashed var(--line); border-radius: 20px; }
+
+  @media (max-width: 900px) {
+    .card { grid-template-columns: 1fr; }
+    .nums { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <h1>Workouts</h1>
+  <div id="count"></div>
+  <div id="list"></div>
+</main>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+/* =====================================================================
+   IndexedDB (zelfde database en store als index.html)
+   ===================================================================== */
+function openDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('indoor-wielrennen', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('workouts', { keyPath: 'id', autoIncrement: true });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function dbRun(mode, fn) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('workouts', mode);
+    const req = fn(tx.objectStore('workouts'));
+    tx.oncomplete = () => { db.close(); resolve(req.result); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+
+/* =====================================================================
+   Lijst
+   ===================================================================== */
+function fmtTime(s) {
+  s = Math.floor(s);
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
+  return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+const fmtKm = m => (m / 1000).toFixed(2).replace('.', ',');
+
+// Maakt een element met optionele class en tekst.
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// Eén kengetal: label boven, waarde met eenheid eronder.
+function num(label, value, unit) {
+  const box = el('div');
+  box.append(el('div', 'label', label));
+  const v = el('div', 'v', value === null ? '—' : value);
+  if (value !== null && unit) v.append(el('small', '', unit));
+  box.append(v);
+  return box;
+}
+
+async function renderList() {
+  const all = await dbRun('readonly', store => store.getAll());
+  all.sort((a, b) => b.start - a.start);   // nieuwste bovenaan
+  $('count').textContent = all.length === 1 ? '1 workout' : `${all.length} workouts`;
+
+  const list = $('list');
+  list.innerHTML = '';
+  if (all.length === 0) {
+    list.append(el('div', 'empty', 'Nog geen workouts. Na Stop op het trainingsscherm verschijnt je workout hier.'));
+    return;
+  }
+
+  for (const w of all) {
+    const d = new Date(w.start);
+    const card = el('div', 'card');
+
+    const when = el('div', 'when');
+    when.append(
+      el('div', 'day', d.toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })),
+      el('div', 'time', d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })));
+
+    const avgSpeed = w.duration > 0 ? (w.distance / w.duration * 3.6).toFixed(1).replace('.', ',') : null;
+    const nums = el('div', 'nums');
+    nums.append(
+      num('Duur', fmtTime(w.duration)),
+      num('Afstand', fmtKm(w.distance), 'km'),
+      num('Gem. watt', w.avgPower, 'W'),
+      num('Gem. km/u', avgSpeed),
+      num('Gem. bpm', w.avgHr));
+
+    const actions = el('div', 'actions');
+    const exp = el('button', 'btn primary', 'Export .tcx');
+    exp.onclick = () => exportTcx(w);
+    const del = el('button', 'btn quiet', 'Verwijder');
+    del.onclick = async () => {
+      if (!confirm(`Workout van ${d.toLocaleString('nl-NL')} verwijderen?`)) return;
+      await dbRun('readwrite', store => store.delete(w.id));
+      renderList();
+    };
+    actions.append(exp, del);
+
+    card.append(when, nums, actions);
+    list.append(card);
+  }
+}
+
+/* =====================================================================
+   Export als TCX (Garmin TrainingCenterDatabase v2)
+   ===================================================================== */
+function buildTcx(w) {
+  const iso = ms => new Date(ms).toISOString();   // ISO 8601 in UTC
+  const points = w.samples.map(s =>
+`          <Trackpoint>
+            <Time>${iso(s.t)}</Time>
+            <DistanceMeters>${s.dist.toFixed(1)}</DistanceMeters>${s.hr ? `
+            <HeartRateBpm><Value>${s.hr}</Value></HeartRateBpm>` : ''}
+            <Extensions>
+              <ns3:TPX>
+                <ns3:Speed>${(s.speed / 3.6).toFixed(3)}</ns3:Speed>
+                <ns3:Watts>${Math.round(s.power)}</ns3:Watts>
+              </ns3:TPX>
+            </Extensions>
+          </Trackpoint>`).join('\n');
+
+  // Element-volgorde in de Lap volgt het XSD: TotalTimeSeconds, DistanceMeters, Calories,
+  // Average/MaximumHeartRateBpm, Intensity, TriggerMethod, Track.
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase
+  xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"
+  xmlns:ns3="http://www.garmin.com/xmlschemas/ActivityExtension/v2"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2 http://www.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd">
+  <Activities>
+    <Activity Sport="Biking">
+      <Id>${iso(w.start)}</Id>
+      <Lap StartTime="${iso(w.start)}">
+        <TotalTimeSeconds>${w.duration.toFixed(1)}</TotalTimeSeconds>
+        <DistanceMeters>${w.distance.toFixed(1)}</DistanceMeters>
+        <Calories>0</Calories>${w.avgHr ? `
+        <AverageHeartRateBpm><Value>${w.avgHr}</Value></AverageHeartRateBpm>
+        <MaximumHeartRateBpm><Value>${w.maxHr}</Value></MaximumHeartRateBpm>` : ''}
+        <Intensity>Active</Intensity>
+        <TriggerMethod>Manual</TriggerMethod>
+        <Track>
+${points}
+        </Track>
+      </Lap>
+    </Activity>
+  </Activities>
+</TrainingCenterDatabase>
+`;
+}
+
+function exportTcx(w) {
+  const d = new Date(w.start);    // bestandsnaam in lokale tijd
+  const p = n => String(n).padStart(2, '0');
+  const name = `workout-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.tcx`;
+  const url = URL.createObjectURL(new Blob([buildTcx(w)], { type: 'application/vnd.garmin.tcx+xml' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* =====================================================================
+   Start: lijst laden, en opnieuw laden als je terugkomt naar dit tabblad
+   (bijvoorbeeld nadat je op het trainingsscherm een workout hebt gestopt).
+   ===================================================================== */
+const load = () => renderList().catch(e => { $('count').textContent = `Workouts laden mislukt: ${e.message}`; });
+window.addEventListener('focus', load);
+load();
+</script>
+</body>
+</html>
