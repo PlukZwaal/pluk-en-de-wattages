@@ -11,7 +11,6 @@
     --fg: #FFFFFF;
     --dim: rgba(255, 255, 255, 0.5);
     --line: rgba(255, 255, 255, 0.14);
-    --panel: rgba(255, 255, 255, 0.04);
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg);
@@ -25,27 +24,25 @@
   h1 { font-size: 1.9rem; font-weight: 300; letter-spacing: -0.02em; margin: 0; }
   #count { color: var(--dim); font-size: 0.85rem; margin: 6px 0 24px; }
 
-  /* Eén kaart per workout */
+  /* Eén regel per workout */
   .card { display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: 20px;
-          padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel);
-          margin-bottom: 10px; }
+          padding: 20px 0; border-top: 1px solid var(--line); }
   .when .day { font-size: 0.95rem; font-weight: 500; }
   .when .time { color: var(--dim); margin-top: 3px; font-size: 0.8rem; }
-  .nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
-  .nums .v { font-size: 1.1rem; font-weight: 300; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .nums .v { font-size: 1.1rem; font-weight: 300; font-variant-numeric: tabular-nums; margin-top: 6px; white-space: nowrap; }
   .nums .v small { font-size: 0.72rem; color: var(--dim); margin-left: 3px; }
   .actions { display: flex; gap: 8px; }
-  .btn { padding: 8px 15px; border-radius: 999px; border: 1px solid var(--fg); background: transparent;
+  .btn { padding: 8px 15px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
          font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
-  .btn.primary { background: var(--fg); color: var(--bg); }
-  .btn.quiet { border-color: var(--line); font-weight: 500; }
-  .btn.quiet:hover { border-color: var(--fg); }
+  .btn:hover { border-color: var(--fg); }
+  .btn.quiet { border-color: transparent; color: var(--dim); font-weight: 500; }
+  .btn.quiet:hover { color: var(--fg); }
 
-  .empty { padding: 48px; text-align: center; color: var(--dim); border: 1px dashed var(--line); border-radius: 20px; }
+  .empty { padding: 48px; text-align: center; color: var(--dim); }
 
   @media (max-width: 900px) {
     .card { grid-template-columns: 1fr; }
-    .nums { grid-template-columns: repeat(3, 1fr); }
   }
 </style>
 </head>
@@ -92,7 +89,6 @@ function fmtTime(s) {
   const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
   return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 }
-const fmtKm = m => (m / 1000).toFixed(2).replace('.', ',');
 
 // Maakt een element met optionele class en tekst.
 function el(tag, cls, text) {
@@ -133,17 +129,14 @@ async function renderList() {
       el('div', 'day', d.toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })),
       el('div', 'time', d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })));
 
-    const avgSpeed = w.duration > 0 ? (w.distance / w.duration * 3.6).toFixed(1).replace('.', ',') : null;
     const nums = el('div', 'nums');
     nums.append(
       num('Duur', fmtTime(w.duration)),
-      num('Afstand', fmtKm(w.distance), 'km'),
       num('Gem. watt', w.avgPower, 'W'),
-      num('Gem. km/u', avgSpeed),
       num('Gem. bpm', w.avgHr));
 
     const actions = el('div', 'actions');
-    const exp = el('button', 'btn primary', 'Export .tcx');
+    const exp = el('button', 'btn', 'Export .tcx');
     exp.onclick = () => exportTcx(w);
     const del = el('button', 'btn quiet', 'Verwijder');
     del.onclick = async () => {

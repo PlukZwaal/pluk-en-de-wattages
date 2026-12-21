@@ -11,7 +11,6 @@
     --fg: #FFFFFF;
     --dim: rgba(255, 255, 255, 0.5);
     --line: rgba(255, 255, 255, 0.14);
-    --panel: rgba(255, 255, 255, 0.04);
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -29,79 +28,49 @@
   .label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); }
 
   /* ---------- Alles in één gecentreerde kolom ----------
-     Vier blokken (live waarden, samenvatting, ERG, knoppen) met overal precies dezelfde
-     tussenruimte. Meldingen nemen geen ruimte in, zodat de afstanden nooit verspringen. */
-  :root { --gap: clamp(28px, 6vh, 56px); }
+     Geen kaders of lijnen: alleen grootte, helderheid en witruimte geven structuur. */
   main { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
-         gap: var(--gap); padding: var(--gap) 32px; }
-  .hero { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 1000px; }
-  .metric { text-align: center; padding: 0 12px; }
-  .metric + .metric { border-left: 1px solid var(--line); }
-  .metric .val { font-size: min(8vw, 17vh); font-weight: 200; line-height: 1; letter-spacing: -0.04em;
+         gap: clamp(28px, 6vh, 56px); padding: 32px; }
+  .empty { color: rgba(255, 255, 255, 0.25); }   /* nog geen waarde */
+  .hero { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; max-width: 900px; }
+  .metric { text-align: center; }
+  .metric .val { font-size: min(15vw, 26vh, 200px); font-weight: 200; line-height: 1; letter-spacing: -0.04em;
                  font-variant-numeric: tabular-nums; }
   .metric .label { margin-top: 10px; }
 
-  /* Samenvatting van de lopende workout */
-  .stats { display: grid; grid-template-columns: repeat(5, 1fr); width: 100%; max-width: 760px;
-           border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
-  .stat { padding: 13px 10px; text-align: center; }
-  .stat + .stat { border-left: 1px solid var(--line); }
-  .stat .v { font-size: 1.35rem; font-weight: 300; font-variant-numeric: tabular-nums; margin-top: 6px; }
-  .stat .v small { font-size: 0.75rem; color: var(--dim); margin-left: 3px; }
-
-  /* Melding (opgeslagen / fout) onderaan het scherm, los van de kolom */
-  #msg { position: fixed; left: 0; right: 0; bottom: 34px; font-size: 0.8rem; color: var(--dim);
-         text-align: center; pointer-events: none; }
+  /* Tijd: pas zichtbaar vanaf Start. De ruimte blijft gereserveerd, zodat niets verspringt. */
+  #vTime { font-size: 1.35rem; font-weight: 300; font-variant-numeric: tabular-nums; }
+  #vTime.off { visibility: hidden; }
 
   /* ---------- ERG en Start/Pauze/Stop ---------- */
   .erg-wrap { position: relative; }
-  .erg { display: flex; align-items: center; gap: 6px; padding: 6px; border: 1px solid var(--line);
-         border-radius: 999px; background: var(--panel); }
-  .erg .label { padding: 0 8px 0 14px; }
-  .step { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: transparent;
-          font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-  .step:hover { border-color: var(--fg); }
-  .erg input { width: 3.6ch; background: transparent; border: none; text-align: right; font-size: 1.35rem;
+  .erg { display: flex; align-items: center; gap: 10px; }
+  .step { width: 48px; height: 44px; border: none; background: transparent; color: var(--dim);
+          font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  .step:hover { color: var(--fg); }
+  .erg input { width: 3.6ch; background: transparent; border: none; text-align: right; font-size: 1.7rem;
                font-weight: 300; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
   .erg input::-webkit-outer-spin-button, .erg input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .erg .unit { color: var(--dim); margin-right: 6px; }
+  .erg .unit { color: var(--dim); }
   /* ERG-foutmelding hangt onder het veld zonder de tussenruimte te veranderen */
   #stErg { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
            white-space: nowrap; font-size: 0.72rem; color: var(--fg); }
 
   .controls { display: flex; gap: 12px; }
-  .btn { min-width: 100px; padding: 11px 24px; border-radius: 999px; border: 1px solid var(--fg);
+  .btn { min-width: 100px; padding: 11px 24px; border-radius: 999px; border: 1px solid var(--line);
          background: transparent; font-weight: 600; font-size: 0.88rem; letter-spacing: 0.02em; }
-  .btn.primary { background: var(--fg); color: var(--bg); }
-  .btn.quiet { border-color: var(--line); font-weight: 500; }
-  .btn.quiet:hover { border-color: var(--fg); }
+  .btn:hover { border-color: var(--fg); }
+  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 
-  /* Menuknop met drie puntjes, rechtsonder in de hoek */
-  #btnSettings { position: fixed; right: 24px; bottom: 22px; width: 44px; height: 44px; padding: 0;
-                 border-radius: 50%; border: 1px solid var(--line); background: transparent;
-                 display: flex; align-items: center; justify-content: center; gap: 4px; }
-  #btnSettings:hover { border-color: var(--fg); }
-  #btnSettings span { width: 4px; height: 4px; border-radius: 50%; background: var(--fg); }
+  /* ---------- Onderste rij: verbinden, overlay, workouts ---------- */
+  footer { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; padding: 0 16px 24px; }
+  .link { padding: 10px 14px; border: none; background: transparent; color: var(--dim); font-size: 0.85rem;
+          text-decoration: none; }
+  .link:hover, .link.on { color: var(--fg); }
 
-  /* ---------- Instellingen-venster ---------- */
-  dialog { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 22px;
-           padding: 22px 24px; width: min(400px, 92vw); }
-  dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
-  dialog h2 { margin: 0 0 16px; font-size: 1.05rem; font-weight: 600; }
-  .device { display: flex; justify-content: space-between; align-items: center; gap: 16px;
-            padding: 13px 0; border-top: 1px solid var(--line); }
-  .device .name { font-weight: 500; font-size: 0.92rem; }
-  .device .state { font-size: 0.78rem; color: var(--dim); margin-top: 4px; }
-  .device .btn { min-width: 0; padding: 8px 16px; font-size: 0.8rem; }
-  a.btn { color: var(--fg); text-decoration: none; }
-  .dialog-end { display: flex; justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--line); }
-
-  /* Smal scherm: alles onder elkaar */
-  @media (max-width: 820px) {
-    .stats { grid-template-columns: repeat(3, 1fr); }
-    .stat:nth-child(4) { border-left: none; }
-    .stat:nth-child(n+4) { border-top: 1px solid var(--line); }
-  }
+  /* Melding (opgeslagen / fout), net boven de onderste rij */
+  #msg { position: absolute; left: 16px; right: 16px; bottom: 100%; font-size: 0.8rem; color: var(--dim);
+         text-align: center; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -109,26 +78,17 @@
 <main>
   <!-- Huidige waarden, groot -->
   <section class="hero">
-    <div class="metric"><div class="val" id="vPower">—</div><div class="label">Watt</div></div>
-    <div class="metric"><div class="val" id="vSpeed">—</div><div class="label">km/u</div></div>
-    <div class="metric"><div class="val" id="vHr">—</div><div class="label">bpm</div></div>
+    <div class="metric"><div class="val" id="vPower">–</div><div class="label">Watt</div></div>
+    <div class="metric"><div class="val" id="vHr">–</div><div class="label">bpm</div></div>
   </section>
 
-  <!-- Workout-samenvatting, klein -->
-  <section class="stats">
-    <div class="stat"><div class="label">Tijd</div><div class="v" id="vTime">0:00:00</div></div>
-    <div class="stat"><div class="label">Afstand</div><div class="v"><span id="vDist">0,00</span><small>km</small></div></div>
-    <div class="stat"><div class="label">Gem. watt</div><div class="v"><span id="vAvgPower">—</span><small>W</small></div></div>
-    <div class="stat"><div class="label">Gem. snelheid</div><div class="v"><span id="vAvgSpeed">—</span><small>km/u</small></div></div>
-    <div class="stat"><div class="label">Gem. hartslag</div><div class="v"><span id="vAvgHr">—</span><small>bpm</small></div></div>
-  </section>
+  <div id="vTime" class="off">0:00:00</div>
 
   <!-- ERG -->
   <div class="erg-wrap">
     <div class="erg">
-      <label class="label" for="erg">ERG</label>
       <button class="step" id="btnMinus" aria-label="10 watt minder">−10</button>
-      <input id="erg" type="number" min="0" max="2000" step="1" value="150">
+      <input id="erg" aria-label="Doelvermogen (ERG)" title="Doelvermogen (ERG)" type="number" min="0" max="2000" step="1" value="150">
       <span class="unit">W</span>
       <button class="step" id="btnPlus" aria-label="10 watt meer">+10</button>
     </div>
@@ -143,38 +103,14 @@
   </div>
 </main>
 
-<div id="msg"></div>
-
-<button id="btnSettings" aria-label="Instellingen" title="Instellingen"><span></span><span></span><span></span></button>
-
-<!-- Instellingen: apparaten verbinden, overlay en naar de opgeslagen workouts -->
-<dialog id="settings">
-  <h2>Instellingen</h2>
-  <div class="device">
-    <div><div class="name">Smart trainer</div><div class="state" id="stTrainer">Niet verbonden</div></div>
-    <button class="btn" id="btnTrainer">Verbind</button>
-  </div>
-  <div class="device">
-    <div><div class="name">Hartslagmeter</div><div class="state" id="stHr">Niet verbonden</div></div>
-    <button class="btn" id="btnHr">Verbind</button>
-  </div>
-  <div class="device">
-    <div><div class="name">Overlay</div><div class="state">Zwevend venster met je data, boven Netflix of YouTube</div></div>
-    <button class="btn" id="btnOverlay">Open</button>
-  </div>
-  <div class="device">
-    <div><div class="name">Langzame overlay</div><div class="state">Overlay ververst elke 5 seconden in plaats van elke seconde</div></div>
-    <button class="btn" id="btnSlow">Uit</button>
-  </div>
-  <div class="device">
-    <div><div class="name">Workouts</div><div class="state">Opgeslagen workouts bekijken en exporteren</div></div>
-    <!-- Nieuw tabblad: zo blijven de Bluetooth-verbindingen en een lopende workout hier actief. -->
-    <a class="btn" href="workouts.html" target="_blank">Open</a>
-  </div>
-  <div class="dialog-end">
-    <button class="btn primary" id="btnClose">Klaar</button>
-  </div>
-</dialog>
+<footer>
+  <div id="msg"></div>
+  <button class="link" id="btnTrainer">Trainer verbinden</button>
+  <button class="link" id="btnHr">Hartslag verbinden</button>
+  <button class="link" id="btnOverlay">Overlay openen</button>
+  <!-- Nieuw tabblad: zo blijven de Bluetooth-verbindingen en een lopende workout hier actief. -->
+  <a class="link" href="workouts.html" target="_blank">Workouts</a>
+</footer>
 
 <script>
 'use strict';
@@ -208,16 +144,16 @@ const live = {
    Generieke Bluetooth-verbinding met automatisch opnieuw verbinden
    ===================================================================== */
 // `setup` zet na (her)verbinden de services en notificaties op.
-// De status staat alleen in het Instellingen-venster.
-function makeDevice(label, statusId, setup) {
+// De status staat op de verbindknop zelf.
+function makeDevice(label, buttonId, setup) {
   const dev = { device: null, reconnecting: false, wanted: false };
-  const status = txt => { $(statusId).textContent = txt; };
+  const status = (txt, on = false) => { $(buttonId).textContent = txt; $(buttonId).classList.toggle('on', on); };
 
   async function connectOnce() {
     status('Verbinden…');
     const server = await dev.device.gatt.connect();
     await setup(server);
-    status(`Verbonden met ${dev.device.name || 'onbekend apparaat'}`);
+    status(`${label} verbonden`, true);
   }
 
   // Bij verbroken verbinding: blijven proberen met oplopende wachttijd (max 10 s).
@@ -225,7 +161,7 @@ function makeDevice(label, statusId, setup) {
     if (dev.reconnecting || !dev.wanted) return;
     dev.reconnecting = true;
     for (let attempt = 1; dev.wanted && !dev.device.gatt.connected; attempt++) {
-      status(`Verbinding verbroken, poging ${attempt}…`);
+      status(`${label} kwijt, poging ${attempt}…`);
       try { await connectOnce(); break; }
       catch (e) { await sleep(Math.min(2000 * attempt, 10000)); }
     }
@@ -244,7 +180,7 @@ function makeDevice(label, statusId, setup) {
       await connectOnce();
     } catch (e) {
       if (e.name === 'NotFoundError') return; // gebruiker annuleerde de keuzelijst
-      status('Niet verbonden');
+      status(`${label} verbinden`);
       showError(`${label}: ${e.message}`);
       if (dev.device) reconnect();
     }
@@ -261,7 +197,7 @@ let sentTarget = null;       // laatst door de trainer bevestigde doelvermogen
 let cpPending = null;        // { opcode, resolve, reject } wachtend op een indication
 let cpQueue = Promise.resolve(); // control point-opdrachten strikt na elkaar
 
-const trainer = makeDevice('Trainer', 'stTrainer', async server => {
+const trainer = makeDevice('Trainer', 'btnTrainer', async server => {
   const svc = await server.getPrimaryService(0x1826);
   const data = await svc.getCharacteristic(0x2AD2);      // Indoor Bike Data
   data.addEventListener('characteristicvaluechanged', onBikeData);
@@ -365,7 +301,7 @@ function applyTarget() {
 /* =====================================================================
    Hartslag: Heart Rate Service 0x180D, Measurement 0x2A37
    ===================================================================== */
-const hrm = makeDevice('Hartslag', 'stHr', async server => {
+const hrm = makeDevice('Hartslag', 'btnHr', async server => {
   const svc = await server.getPrimaryService(0x180D);
   const ch = await svc.getCharacteristic(0x2A37);
   ch.addEventListener('characteristicvaluechanged', onHeartRate);
@@ -385,11 +321,13 @@ function onHeartRate(e) {
 /* =====================================================================
    ERG-invoer
    ===================================================================== */
-let target = 150;
+let target = Number(localStorage.getItem('target')) || 150;   // laatst gekozen wattage
+$('erg').value = target;
 function setTarget(w) {
   w = Math.max(0, Math.min(2000, Math.round(Number(w) || 0)));
   target = w;
   $('erg').value = w;
+  localStorage.setItem('target', w);
   applyTarget();
 }
 $('erg').addEventListener('change', () => setTarget($('erg').value));
@@ -491,26 +429,15 @@ function fmtTime(s) {
   const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
   return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 }
-const fmtKm = m => (m / 1000).toFixed(2).replace('.', ',');
-const fmt1 = x => x.toFixed(1).replace('.', ',');
 const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 
 // Alle weergavewaarden als tekst, op element-id. Gedeeld door het scherm en de overlay,
 // die dezelfde id's gebruikt.
 function displayValues(c) {
-  const avgP = mean(samples.map(s => s.power));
-  const avgH = mean(samples.map(s => s.hr).filter(h => h !== null));
   return {
-    // Groot: huidige waarden
-    vPower: c.power === null ? '—' : String(c.power),
-    vSpeed: c.speed === null ? '—' : fmt1(c.speed),
-    vHr: c.hr === null ? '—' : String(c.hr),
-    // Klein: de lopende (of laatst gestopte) workout
-    vTime: fmtTime(elapsed),
-    vDist: fmtKm(distance),
-    vAvgPower: avgP === null ? '—' : String(Math.round(avgP)),
-    vAvgSpeed: elapsed > 0 ? fmt1(distance / elapsed * 3.6) : '—',   // afstand / tijd
-    vAvgHr: avgH === null ? '—' : String(Math.round(avgH))
+    vPower: c.power === null ? '–' : String(c.power),
+    vHr: c.hr === null ? '–' : String(c.hr),
+    vTime: fmtTime(elapsed)
   };
 }
 
@@ -518,7 +445,9 @@ function displayValues(c) {
 function fill(doc, values) {
   for (const [id, text] of Object.entries(values)) {
     const el = doc.getElementById(id);
-    if (el) el.textContent = text;
+    if (!el) continue;
+    el.textContent = text;
+    el.classList.toggle('empty', text === '–');
   }
 }
 
@@ -526,6 +455,7 @@ function render(c) { fill(document, displayValues(c)); }
 
 // Alleen de knoppen tonen die nu zin hebben.
 function setButtons() {
+  $('vTime').classList.toggle('off', state === 'idle' && samples.length === 0);
   $('btnStart').hidden = state !== 'idle';
   $('btnPause').hidden = state === 'idle';
   $('btnStop').hidden = state === 'idle';
@@ -597,83 +527,34 @@ async function saveWorkout() {
    Gebruikt Chrome's Document Picture-in-Picture (Chrome 116+).
    ===================================================================== */
 let overlay = null;                                   // het overlayvenster, of null
-let overlayTimer = null;                              // verversingstimer in de overlay
-let slowOverlay = localStorage.getItem('slowOverlay') === '1';  // langzaam: elke 5 s
 
-// Overlay past zich aan de vorm van het venster aan; alles staat altijd in het midden en
-// de cijfers worden zo groot als de ruimte toelaat:
-//  1. Breed en laag (breedte ≥ 8× hoogte):  één rij — groot W, km/u, bpm | klein de rest.
-//     (Bij 8:1 leveren één en twee rijen even grote cijfers op; daaronder winnen twee rijen.)
-//  2. Smaller of hoger:                     twee rijen — groot bovenaan, klein eronder.
-//  3. Staand (hoger dan breed):             W, km/u en bpm onder elkaar, de rest in 3 kolommen.
-// Binnen een groep staan alle waarden op één onderlijn en alle labels op één lijn.
+// De overlay toont alleen het huidige wattage en de hartslag. De cijfers worden zo groot als
+// het venster toelaat: naast elkaar, of onder elkaar als het venster hoger dan breed is.
 const OVERLAY_CSS = `
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
   body { background: #000000; color: #FFFFFF; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         display: flex; align-items: center; justify-content: center; padding: 0 16px; overflow: hidden;
-         font-variant-numeric: tabular-nums; }
-  .bar { width: 100%; display: flex; align-items: flex-end; }
-  .group { display: flex; align-items: flex-end; }
-  .big-group { flex: 4; }
-  .small-group { flex: 5; }
-  .cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center;
-          white-space: nowrap; }
-  .v { line-height: 1; }
-  .big .v { font-size: min(52vh, 4.6vw); font-weight: 200; letter-spacing: -0.03em; }
-  .small .v { font-size: min(25vh, 2.2vw); font-weight: 300; }
-  .sep { align-self: stretch; width: 1px; margin: 0 12px; background: rgba(255, 255, 255, 0.14); }
-  .l { font-size: max(8px, min(11vh, 0.95vw)); letter-spacing: 0.1em; text-transform: uppercase;
-       color: rgba(255, 255, 255, 0.5); margin-top: 0.5em; line-height: 1; }
+         display: flex; align-items: center; overflow: hidden; font-variant-numeric: tabular-nums; }
+  .cell { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; line-height: 1; }
+  .v { display: block; font-size: min(62vh, 20vw); font-weight: 200; letter-spacing: -0.03em; }
+  .l { display: block; font-size: max(8px, min(11vh, 3.6vw)); color: rgba(255, 255, 255, 0.5); margin-top: 0.4em; }
 
-  /* 2. Twee rijen */
-  @media (max-aspect-ratio: 8/1), (max-width: 560px) {
-    body { padding: 0 10px; }
-    .bar { flex-direction: column; align-items: stretch; }
-    .group { flex: none; }
-    .sep { width: auto; height: 1px; margin: 3vh 4%; }
-    .big .v { font-size: min(36vh, 11vw); }
-    .small .v { font-size: min(14vh, 4.4vw); }
-    .l { font-size: max(8px, min(6vh, 2vw)); letter-spacing: 0.06em; }
-  }
+  .empty { color: rgba(255, 255, 255, 0.25); }
 
-  /* 3. Staand venster */
+  /* Staand venster */
   @media (max-aspect-ratio: 1/1) {
-    .big-group { flex-direction: column; align-items: stretch; gap: 3vh; }
-    .small-group { flex-wrap: wrap; row-gap: 2.5vh; }
-    .small-group .cell { flex: 1 0 33%; }
-    .big .v { font-size: min(15vh, 26vw); }
-    .small .v { font-size: min(5.5vh, 7.5vw); }
-    .l { font-size: max(8px, min(2.4vh, 3vw)); }
+    body { flex-direction: column; justify-content: space-evenly; }
+    .cell { flex: none; }
+    .v { font-size: min(32vh, 38vw); }
+    .l { font-size: max(8px, min(5vh, 6vw)); }
   }`;
 
 const OVERLAY_HTML = `
-  <div class="bar">
-    <div class="group big-group">
-      <div class="cell big"><b class="v" id="vPower">—</b><span class="l">Watt</span></div>
-      <div class="cell big"><b class="v" id="vSpeed">—</b><span class="l">km/u</span></div>
-      <div class="cell big"><b class="v" id="vHr">—</b><span class="l">bpm</span></div>
-    </div>
-    <div class="sep"></div>
-    <div class="group small-group">
-      <div class="cell small"><span class="v" id="vTime">0:00:00</span><span class="l">Tijd</span></div>
-      <div class="cell small"><span class="v" id="vDist">0,00</span><span class="l">km</span></div>
-      <div class="cell small"><span class="v" id="vAvgPower">—</span><span class="l">Gem. W</span></div>
-      <div class="cell small"><span class="v" id="vAvgSpeed">—</span><span class="l">Gem. km/u</span></div>
-      <div class="cell small"><span class="v" id="vAvgHr">—</span><span class="l">Gem. bpm</span></div>
-    </div>
-  </div>`;
+  <div class="cell"><b class="v" id="vPower">–</b><span class="l">watt</span></div>
+  <div class="cell"><b class="v" id="vHr">–</b><span class="l">bpm</span></div>`;
 
 function updateOverlay() {
   if (overlay) fill(overlay.document, displayValues(current()));
-}
-
-// (Her)start de verversing in het overlayvenster zelf: dat venster is zichtbaar,
-// dus Chrome vertraagt zijn timers niet.
-function startOverlayTimer() {
-  if (!overlay) return;
-  overlay.clearInterval(overlayTimer);
-  overlayTimer = overlay.setInterval(updateOverlay, slowOverlay ? 5000 : 1000);
 }
 
 // Moet vanuit een klik worden aangeroepen.
@@ -685,7 +566,7 @@ async function openOverlay() {
   if (overlay) { overlay.focus(); return; }
   try {
     // Beginmaat; daarna maak je het venster zelf zo groot als je wilt (de inhoud past zich aan).
-    overlay = await documentPictureInPicture.requestWindow({ width: 980, height: 110 });
+    overlay = await documentPictureInPicture.requestWindow({ width: 320, height: 110 });
   } catch (e) {
     showError(`Overlay openen mislukt: ${e.message}`);
     return;
@@ -695,44 +576,21 @@ async function openOverlay() {
   style.textContent = OVERLAY_CSS;
   overlay.document.head.append(style);
   overlay.document.body.innerHTML = OVERLAY_HTML;
-  overlay.addEventListener('pagehide', () => { overlay = null; setOverlayButtons(); });
+  overlay.addEventListener('pagehide', () => { overlay = null; setOverlayButton(); });
 
   overlay.setInterval(maybeRecord, 250);   // houdt ook de opname op tijd als dit tabblad op de achtergrond staat
-  startOverlayTimer();
+  overlay.setInterval(updateOverlay, 10000);  // rustig: elke 10 s nieuwe cijfers
   updateOverlay();
-  setOverlayButtons();
+  setOverlayButton();
 }
 
-function toggleSlowOverlay() {
-  slowOverlay = !slowOverlay;
-  localStorage.setItem('slowOverlay', slowOverlay ? '1' : '0');
-  startOverlayTimer();
-  updateOverlay();
-  setOverlayButtons();
-}
+function setOverlayButton() { $('btnOverlay').textContent = overlay ? 'Overlay sluiten' : 'Overlay openen'; }
 
-function setOverlayButtons() {
-  $('btnOverlay').textContent = overlay ? 'Sluit' : 'Open';
-  $('btnSlow').textContent = slowOverlay ? 'Aan' : 'Uit';
-  $('btnSlow').classList.toggle('primary', slowOverlay);
-}
-
-$('btnOverlay').addEventListener('click', () => {
-  if (overlay) overlay.close();
-  else { $('settings').close(); openOverlay(); }
-});
-$('btnSlow').addEventListener('click', toggleSlowOverlay);
-
-/* =====================================================================
-   Instellingen
-   ===================================================================== */
-$('btnSettings').addEventListener('click', () => $('settings').showModal());
-$('btnClose').addEventListener('click', () => $('settings').close());
+$('btnOverlay').addEventListener('click', () => { if (overlay) overlay.close(); else openOverlay(); });
 $('btnTrainer').addEventListener('click', () => trainer.connect(0x1826));
 $('btnHr').addEventListener('click', () => hrm.connect(0x180D));
 
 setButtons();
-setOverlayButtons();
 render(current());
 </script>
 </body>
